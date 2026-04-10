@@ -1,0 +1,123 @@
+---
+title: Google API Gateway monitoring integration
+tags:
+  - Integrations
+  - Google Cloud Platform integrations
+  - GCP integrations list
+metaDescription: 'New Relic Google API Gateway integration: the data it reports and how to enable it.'
+freshnessValidatedDate: never
+---
+
+[New Relic's integrations](/docs/infrastructure/introduction-infra-monitoring) include an integration for reporting your GCP API Gateway data to our products. Here we explain how to activate the integration and what data it collects.
+
+## Activate integration [#activate]
+
+To enable the integration follow standard procedures to [connect your GCP service to New Relic](/docs/connect-google-cloud-platform-services-infrastructure).
+
+## Configuration and polling [#polling]
+
+You can change the polling frequency and filter data using [configuration options](/docs/integrations/new-relic-integrations/getting-started/configure-polling-frequency-data-collection-cloud-integrations).
+
+Default [polling](/docs/integrations/google-cloud-platform-integrations/getting-started/polling-intervals-gcp-integrations) information for the GCP API Gateway integration:
+
+* New Relic polling interval: 5 minutes
+
+## Find and use data [#find-data]
+
+To find your integration data, go to <DNT>**[one.newrelic.com > All capabilities](https://one.newrelic.com/all-capabilities) > Infrastructure > GCP**</DNT> and select the API Gateway integration.
+
+Data is attached to the `GcpApiGatewayGatewaySample` [event type](/docs/data-apis/understand-data/new-relic-data-types/#event-data).
+
+For more on how to use your data, see [Understand and use integration data](/docs/infrastructure/integrations/find-use-infrastructure-integration-data).
+
+## Metric data [#metrics]
+
+To view [metric data](/docs/telemetry-data-platform/understand-data/new-relic-data-types/#metrics) for your Google API Gateway integration in New Relic, [create NRQL queries](/docs/integrations/new-relic-integrations/getting-started/use-integration-data-new-relic-insights#nrql) for `Metric` events and filter by `metricName`.
+
+### Available metrics [#available-metrics]
+
+Query `Metric` events with the following metric names:
+
+<table>
+  <thead>
+    <tr>
+      <th style={{ width: "300px" }}>
+        Metric Name
+      </th>
+
+      <th>
+        Description
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>
+        `gcp.apigateway.proxy.request_count`
+      </td>
+
+      <td>
+        Number of API requests received by the gateway. This metric includes dimensions for response code classification (2xx, 4xx, 5xx) through the `metric.response_code_class` attribute.
+      </td>
+    </tr>
+
+    <tr>
+      <td>
+        `gcp.apigateway.proxy.request_latencies`
+      </td>
+
+      <td>
+        Request latency distribution in milliseconds. Represents the time taken to process API requests through the gateway.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+### Query examples [#query-examples]
+
+Use these NRQL query examples to explore your API Gateway data:
+
+**Total request count:**
+
+```sql
+SELECT sum(gcp.apigateway.proxy.request_count)
+FROM Metric
+WHERE metricName = 'gcp.apigateway.proxy.request_count'
+SINCE 1 hour ago
+TIMESERIES
+```
+
+**Error rate:**
+
+```sql
+SELECT
+  100 * filter(sum(gcp.apigateway.proxy.request_count),
+    WHERE metric.response_code_class IN ('4xx', '5xx'))
+  / sum(gcp.apigateway.proxy.request_count) as 'Error Rate %'
+FROM Metric
+WHERE metricName = 'gcp.apigateway.proxy.request_count'
+SINCE 1 hour ago
+TIMESERIES
+```
+
+**Average latency:**
+
+```sql
+SELECT average(gcp.apigateway.proxy.request_latencies) as 'Average Latency (ms)'
+FROM Metric
+WHERE metricName = 'gcp.apigateway.proxy.request_latencies'
+SINCE 1 hour ago
+TIMESERIES
+```
+
+**Requests by response code:**
+
+```sql
+SELECT sum(gcp.apigateway.proxy.request_count)
+FROM Metric
+WHERE metricName = 'gcp.apigateway.proxy.request_count'
+FACET metric.response_code_class
+SINCE 1 hour ago
+TIMESERIES
+```
